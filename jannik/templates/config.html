@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Configuración</h2>
+
+<form method="post" enctype="multipart/form-data">
+    <input type="text" name="username" placeholder="Nuevo username">
+    <input type="text" name="name" placeholder="Nuevo nombre">
+    <input type="text" name="surname1" placeholder="Nuevo apellido">
+    <input type="text" name="surname2" placeholder="Segundo apellido">
+    <input type="email" name="email" placeholder="Nuevo email">
+    <input type="text" name="location" placeholder="Localidad">
+
+    <h3>Cambiar foto de perfil</h3>
+    <input type="file" name="profile_image" accept="image/*">
+    <img src="{{ user.profile_image }}" width="100" style="border-radius:50%;">
+
+    <select name="theme">
+        <option value="light">Modo Claro</option>
+        <option value="dark">Modo Oscuro</option>
+    </select>
+
+    <button type="submit">Guardar cambios</button>
+</form>
+
+
+<hr>
+
+<h3>Cambiar contraseña</h3>
+
+<form method="post">
+    <input type="password" name="current_password" placeholder="Contraseña actual">
+    <input type="password" name="new_password" placeholder="Nueva contraseña">
+    <button type="submit">Cambiar contraseña</button>
+</form>
+
+<hr>
+
+<form action="/delete-my-account" method="post">
+    <button class="btn-red">Eliminar mi cuenta</button>
+</form>
+
+<hr>
+{% if error %}
+    <p style="color:red;">{{ error }}</p>
+{% endif %}
+
+{% endblock %}

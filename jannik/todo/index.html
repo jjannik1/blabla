@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fast Site</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Async FastAPI Website</h1>
+
+    <ul>
+        {% for n in numbers %}
+            <li>{{ n }}</li>
+        {% endfor %}
+    </ul>
+
+    <p>Total: {{ total }}</p>
+</body>
+</html>

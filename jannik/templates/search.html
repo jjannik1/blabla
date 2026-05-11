@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Resultados para "{{ query }}"</h2>
+
+{% for user in users %}
+<div class="user-card">
+    <img src="{{ user.profile_image }}" class="avatar-small">
+    <a href="/profile/{{ user._id }}">{{ user.username }}</a>
+</div>
+{% endfor %}
+
+{% if users|length == 0 %}
+<p>No se encontraron usuarios.</p>
+{% endif %}
+
+{% endblock %}

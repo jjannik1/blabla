@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SocialApp</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
+    <script defer src="/static/app.js"></script>
+</head>
+<body class="{{ user.theme if user else 'light' }}">
+
+<nav class="navbar">
+    <div class="nav-left">
+        <a href="/" class="logo">SocialApp</a>
+    </div>
+
+    <div class="nav-center">
+        <form action="/search" method="get">
+            <input type="text" name="q" placeholder="Buscar usuarios...">
+        </form>
+    </div>
+
+    <div class="nav-right">
+    {% if request.session.get("user") %}
+        <a href="/create-post" class="btn-post">➕ Nuevo post</a>
+    <span class="welcome">Bienvenido, <b>{{ request.session.user.username }}</b></span>
+    <a href="/profile/{{ request.session.user.id }}">Perfil</a>
+    <div class="chat-search-container">
+    <input type="text" id="chat-search" placeholder="Buscar usuarios..." autocomplete="off">
+    <ul id="chat-search-results"></ul>
+</div>
+    <a href="/chats" class="chat-link">
+    💬
+    <span id="chat-badge" class="chat-badge hidden">0</span>
+    </a>
+    <a href="/config">⚙</a>
+    <div id="navbar-info">
+        <span id="user-location"></span>
+        <span id="time"></span>
+        <span id="weather"></span>
+    </div>
+    {% if request.session.user.rol == "admin" %}
+        <a href="/admin/dashboard">Admin</a>
+    {% endif %}
+    <a href="/logout">Salir</a>
+{% else %}
+    <a href="/login">Login</a>
+    <a href="/register" class="btn-primary">Registrarse</a>
+
+{% endif %}
+</nav>
+</nav>
+<div class="container">
+{% block content %}{% endblock %}
+</div>
+
+</body>
+</html>
+
+<script>
+const searchInput = document.getElementById('chat-search');
+const resultsList = document.getElementById('chat-search-results');
+
+let timeout = null;
+
+searchInput.addEventListener('input', () => {
+    clearTimeout(timeout);
+    const query = searchInput.value.trim();
+    if(!query) {
+        resultsList.innerHTML = '';
+        return;
+    }
+
+    timeout = setTimeout(async () => {
+        const res = await fetch(`/chat-search?q=${encodeURIComponent(query)}`);
+        const users = await res.json();
+
+        resultsList.innerHTML = '';
+        users.forEach(u => {
+            const li = document.createElement('li');
+            li.textContent = u.username;
+            li.dataset.userid = u.id;
+            li.addEventListener('click', () => {
+                // Abrir chat
+                window.location.href = `/chat/${u.id}`;
+            });
+            resultsList.appendChild(li);
+        });
+    }, 300); // debounce 300ms
+});
+</script>

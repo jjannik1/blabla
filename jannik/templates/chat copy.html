@@ -1,0 +1,88 @@
+<h2>Chat</h2>
+
+<div id="messagesContainer">
+{% for msg in messages %}
+    <div class="message {% if msg.sender_id == request.session['user']['id'] %}my-message{% else %}other-message{% endif %}">
+        <p>{{ msg.text }}</p>
+        <small>{{ msg.created_at }}</small>
+    </div>
+{% endfor %}
+</div>
+
+<form id="chatForm">
+    <input type="text" id="messageInput" placeholder="Escribe un mensaje" autocomplete="off"/>
+    <button type="submit">Enviar</button>
+</form>
+
+{% if not conversation.accepted %}
+    <form method="post" action="/accept-chat/{{ conversation._id }}">
+        <button>Aceptar</button>
+    </form>
+
+    <form method="post" action="/block-chat/{{ conversation._id }}">
+        <button>Bloquear</button>
+    </form>
+{% endif %}
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("messageInput");
+const container = document.getElementById("messagesContainer");
+const conversation_id = "{{ conversation['_id'] }}";
+const currentUserId = "{{ request.session['user']['id'] }}";
+
+async function sendMessage(text) {
+    const res = await fetch("/send-message", {
+        method: "POST",
+        headers: {"Content-Type": "application/x-www-form-urlencoded"},
+        body: new URLSearchParams({conversation_id, text})
+    });
+
+    if (!res.ok) {
+        const err = await res.json();
+        alert(err.detail || "Error al enviar mensaje");
+        return;
+    }
+
+    const data = await res.json();
+    const msg = data.message;
+
+    container.innerHTML += `
+        <div class="message my-message">
+            <p>${msg.text}</p>
+            <small>${new Date(msg.created_at).toLocaleTimeString()}</small>
+        </div>
+    `;
+    input.value = "";
+    container.scrollTop = container.scrollHeight;
+}
+
+form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    sendMessage(text);
+});
+
+// Auto-refresh cada 3s (si no usas WebSocket)
+async function refreshMessages() {
+    const res = await fetch(`/chat-messages/${conversation_id}`);
+    if (!res.ok) return;
+
+    const data = await res.json();
+    container.innerHTML = "";
+
+    data.forEach(msg => {
+        container.innerHTML += `
+            <div class="message ${msg.sender_id === currentUserId ? 'my-message' : 'other-message'}">
+                <p>${msg.text}</p>
+                <small>${new Date(msg.created_at).toLocaleTimeString()}</small>
+            </div>
+        `;
+    });
+
+    container.scrollTop = container.scrollHeight;
+}
+
+setInterval(refreshMessages, 3000);
+</script>

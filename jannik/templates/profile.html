@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="profile-header">
+    <img src="{{ user.profile_image }}" class="profile-img">
+    <h2>{{ user.username }}</h2>
+    <p>{{ user.name }} {{ user.surname1 }}</p>
+
+    {% if request.session.user and request.session.user.id != user._id|string %}
+        <form action="/follow/{{ user._id }}" method="post">
+            {% if request.session.user.id in user.followers %}
+                <button class="btn-grey">Unfollow</button>
+            {% else %}
+                <button class="btn-blue">Follow</button>
+            {% endif %}
+        </form>
+    {% endif %}
+</div>
+
+{% if request.session.user and request.session.user.rol == "admin" %}
+<div class="admin-actions">
+    <form action="/admin/toggle-block/{{ user._id }}" method="post">
+        {% if user.state == "active" %}
+            <button class="btn-grey">Bloquear</button>
+        {% else %}
+            <button class="btn-green">Desbloquear</button>
+        {% endif %}
+    </form>
+
+    <form action="/admin/delete/{{ user._id }}" method="post">
+        <button class="btn-red">Borrar</button>
+    </form>
+</div>
+{% endif %}
+
+<hr>
+
+<h3>Posts</h3>
+
+{% for post in posts %}
+<div class="post">
+    <p>{{ post.text }}</p>
+
+    {% if request.session.user and request.session.user.id == user._id|string %}
+        <form action="/delete-my-post/{{ post._id }}" method="post" 
+            onsubmit="return confirm('¿Seguro que quieres borrar este post?')">
+            <button class="btn-red">🗑 Eliminar</button>
+        </form>
+    {% endif %}
+</div>
+{% endfor %}
+
+{% endblock %}

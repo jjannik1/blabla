@@ -1,0 +1,123 @@
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 700px;
+    margin: auto;
+    margin-top: 30px;
+}
+
+/* NAVBAR */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111;
+    padding: 15px;
+    color: white;
+}
+
+.navbar a {
+    color: white;
+    margin-left: 15px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: #1da1f2;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+/* POST CARD */
+.post-card {
+    background: #1e1e1e;
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar-small {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}
+
+.post-image {
+    width: 100%;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.post-text {
+    margin-top: 10px;
+}
+
+.post-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 20px;
+    cursor: pointer;
+}
+
+.comments {
+    margin-top: 10px;
+    padding: 10px;
+    background: #2a2a2a;
+    border-radius: 8px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* USER CARD */
+.user-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #1e1e1e;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+.comments {
+    margin-top: 10px;
+    padding: 5px;
+    border-top: 1px solid #ddd;
+}
+
+.comment {
+    margin-bottom: 5px;
+}
+
+.new-comment {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+
+.comments{
+    color: white;
+}
+
+[class^="like"] {
+    color: white;
+}
+
+.post-card{
+    color: white;
+}

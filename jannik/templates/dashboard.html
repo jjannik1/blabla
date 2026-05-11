@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Admin Dashboard</h1>
+
+<div class="stats">
+    <div class="card">Usuarios: {{ stats.users }}</div>
+    <div class="card">Posts: {{ stats.posts }}</div>
+    <div class="card">Comentarios: {{ stats.comments }}</div>
+    <div class="card">Bloqueados: {{ stats.blocked }}</div>
+</div>
+
+<a href="/">Volver</a>
+
+{% endblock %}

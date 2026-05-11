@@ -1,0 +1,57 @@
+<div id="messages">
+{% for msg in messages %}
+    <div class="{{ 'my-message' if msg.sender_id == request.session['user']['id'] else 'other-message' }}">
+        <p>{{ msg.text }}</p>
+        <small>{{ msg.created_at }}</small>
+    </div>
+{% endfor %}
+</div>
+
+<form id="chatForm">
+    <input type="text" id="messageInput" required>
+    <button>Enviar</button>
+</form>
+
+<script>
+const conversationId = "{{ conversation._id }}";
+const currentUserId = "{{ request.session['user']['id'] }}";
+const messagesDiv = document.getElementById("messages");
+const input = document.getElementById("messageInput");
+const form = document.getElementById("chatForm");
+
+// WebSocket
+const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+const ws = new WebSocket(`${protocol}//${window.location.host}/ws/chat/${conversationId}`);
+ws.onmessage = e => {
+    const data = JSON.parse(e.data);
+    addMessage(data.sender_id, data.text, data.created_at);
+};
+
+// Función para añadir mensajes al DOM
+function addMessage(sender_id, text, created_at){
+    const div = document.createElement("div");
+    div.className = sender_id === currentUserId ? "my-message" : "other-message";
+    div.innerHTML = `<p>${text}</p><small>${new Date(created_at).toLocaleTimeString()}</small>`;
+    messagesDiv.appendChild(div);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+}
+
+// Enviar mensaje
+form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if(!text) return;
+
+    const res = await fetch("/send-message", {
+        method: "POST",
+        headers: {"Content-Type":"application/x-www-form-urlencoded"},
+        body: new URLSearchParams({conversation_id: conversationId, text})
+    });
+    if(res.ok){
+        input.value = "";
+        const data = await res.json();
+        addMessage(data.message.sender_id, data.message.text, data.message.created_at);
+    }
+});
+</script>
+

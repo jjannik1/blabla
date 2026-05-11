@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Crear un nuevo post</h2>
+
+<form action="/create-post" method="post" enctype="multipart/form-data" id="create-post-form">
+    <textarea name="text" placeholder="¿Qué estás pensando?" required></textarea>
+    
+    <label for="media">Adjuntar imágenes o videos:</label>
+    <input type="file" id="media" accept="image/*,video/*">
+    
+    <div id="media-preview" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;"></div>
+
+    <input type="hidden" name="media_list" id="media-list">
+
+    <label for="visibility">Visibilidad:</label>
+    <select name="visibility" id="visibility">
+        <option value="public" selected>Público</option>
+        <option value="private">Privado</option>
+    </select>
+    
+    <button type="submit">Publicar</button>
+</form>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const mediaInput = document.getElementById("media");
+    const previewDiv = document.getElementById("media-preview");
+    const mediaListInput = document.getElementById("media-list");
+
+    // Array para ir guardando los archivos antes de enviarlos
+    let mediaFiles = [];
+
+    function updateHiddenInput() {
+        // Para enviarlos al backend
+        mediaListInput.value = mediaFiles.map(f => f.filename).join(",");
+    }
+
+    function createPreviewElement(file, index) {
+        let element;
+        const wrapper = document.createElement("div");
+        wrapper.style.position = "relative";
+        wrapper.style.display = "inline-block";
+
+        if (file.type.startsWith("image/")) {
+            element = document.createElement("img");
+            element.src = URL.createObjectURL(file);
+            element.style.width = "120px";
+            element.style.height = "120px";
+            element.style.objectFit = "cover";
+            element.style.borderRadius = "8px";
+        } else if (file.type.startsWith("video/")) {
+            element = document.createElement("video");
+            element.src = URL.createObjectURL(file);
+            element.controls = true;
+            element.style.width = "160px";
+            element.style.height = "120px";
+            element.style.borderRadius = "8px";
+        }
+
+        const removeBtn = document.createElement("span");
+        removeBtn.textContent = "✖";
+        removeBtn.style.position = "absolute";
+        removeBtn.style.top = "0";
+        removeBtn.style.right = "0";
+        removeBtn.style.background = "rgba(0,0,0,0.5)";
+        removeBtn.style.color = "white";
+        removeBtn.style.cursor = "pointer";
+        removeBtn.style.borderRadius = "50%";
+        removeBtn.style.padding = "2px 5px";
+        removeBtn.addEventListener("click", () => {
+            mediaFiles.splice(index, 1);
+            previewDiv.removeChild(wrapper);
+            updateHiddenInput();
+        });
+
+        wrapper.appendChild(element);
+        wrapper.appendChild(removeBtn);
+        previewDiv.appendChild(wrapper);
+    }
+
+    mediaInput.addEventListener("change", () => {
+        const file = mediaInput.files[0];
+        if (!file) return;
+
+        // Guardar archivo
+        mediaFiles.push(file);
+        createPreviewElement(file, mediaFiles.length - 1);
+        updateHiddenInput();
+
+        // Reset input para poder seleccionar otro archivo
+        mediaInput.value = "";
+    });
+});
+</script>
+{% endblock %}
